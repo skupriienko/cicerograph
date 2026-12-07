@@ -1,0 +1,17 @@
+[package]
+name = "cicero_flame_core"
+version = "1.0.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Pure Safe Rust core for folded flamegraph analysis, Amdahl's Law speedup estimation, and regression diffing."
+
+[lib]
+name = "cicero_flame_core"
+path = "src/lib.rs"
+crate-type = ["rlib"]
+
+[[bin]]
+name = "cicero-flame-worker"
+path = "src/main.rs"
+
+[dependencies]
