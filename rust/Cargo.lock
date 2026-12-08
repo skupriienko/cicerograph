@@ -3,5 +3,5 @@
 version = 4
 
 [[package]]
-name = "cicero_flame_core"
-version = "1.0.0"
+name = "cicerograph_core"
+version = "1.0.1"

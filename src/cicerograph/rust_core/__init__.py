@@ -20,7 +20,7 @@ def _dispatch(op: str, payload: dict[str, Any], backend: str) -> dict[str, Any] 
         if res is not None:
             return res
         if backend == "rust":
-            raise RuntimeError("Rust worker binary 'cicero-flame-worker' is unavailable")
+            raise RuntimeError("Rust worker binary 'cicerograph-worker' is unavailable")
         return None
     raise ValueError(f"Unknown backend {backend!r}; expected 'auto', 'rust', or 'python'.")
 

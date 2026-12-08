@@ -1,4 +1,4 @@
-"""Zero-dependency Stdio JSON-RPC 2.0 MCP Server (protocolVersion 2026-07-28) for cicero-flamegraph-advisor."""
+"""Zero-dependency Stdio JSON-RPC 2.0 MCP Server (protocolVersion 2026-07-28) for cicerograph."""
 from __future__ import annotations
 
 import json
@@ -15,14 +15,14 @@ from .advisor import (
 from .license_guard import verify_license_token
 from .rust_core import benchmark_backends, ping_raw
 
-SERVER_NAME = "cicero-flamegraph-advisor-mcp"
-SERVER_VERSION = "1.0.0"
+SERVER_NAME = "cicerograph-mcp"
+SERVER_VERSION = "1.0.1"
 PROTOCOL_VERSION = "2026-07-28"
 MAX_STDIN_LINE_BYTES = 4_194_304
 
 TOOLS: list[dict[str, Any]] = [
     {
-        "name": "cicero_analyze_stacks",
+        "name": "cicerograph_analyze_stacks",
         "description": "Parse folded flamegraph stacks, compute self/inclusive hotspots, recursion, and Amdahl's Law.",
         "inputSchema": {
             "type": "object",
@@ -37,7 +37,7 @@ TOOLS: list[dict[str, Any]] = [
         },
     },
     {
-        "name": "cicero_diff_flamegraphs",
+        "name": "cicerograph_diff_flamegraphs",
         "description": "Detect latency/sample regressions between baseline and current folded profiles.",
         "inputSchema": {
             "type": "object",
@@ -51,7 +51,7 @@ TOOLS: list[dict[str, Any]] = [
         },
     },
     {
-        "name": "cicero_narrate_brief",
+        "name": "cicerograph_narrate_brief",
         "description": "Generate a deterministic executive bottleneck brief from stack analysis and optional diff.",
         "inputSchema": {
             "type": "object",
@@ -60,7 +60,7 @@ TOOLS: list[dict[str, Any]] = [
         },
     },
     {
-        "name": "cicero_audit_bundle",
+        "name": "cicerograph_audit_bundle",
         "description": "Run full stack analysis, optional diff, and executive narration on a profile bundle.",
         "inputSchema": {
             "type": "object",
@@ -69,22 +69,22 @@ TOOLS: list[dict[str, Any]] = [
         },
     },
     {
-        "name": "cicero_doctor",
+        "name": "cicerograph_doctor",
         "description": "Verify Pure Safe Rust worker availability and Rust/Python parity.",
         "inputSchema": {"type": "object", "properties": {}},
     },
     {
-        "name": "cicero_ping",
+        "name": "cicerograph_ping",
         "description": "Ping the active Rust or Python backend.",
         "inputSchema": {"type": "object", "properties": {"backend": {"type": "string"}}},
     },
     {
-        "name": "cicero_verify_license",
+        "name": "cicerograph_verify_license",
         "description": "Verify Community Seed or commercial license token.",
         "inputSchema": {"type": "object", "properties": {"token": {"type": "string"}}},
     },
     {
-        "name": "cicero_benchmark",
+        "name": "cicerograph_benchmark",
         "description": "Benchmark Python fallback vs Pure Safe Rust worker.",
         "inputSchema": {"type": "object", "properties": {"iterations": {"type": "integer"}}},
     },
@@ -93,7 +93,7 @@ TOOLS: list[dict[str, Any]] = [
 
 def _call_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
     backend = str(args.get("backend", "auto"))
-    if name == "cicero_analyze_stacks":
+    if name == "cicerograph_analyze_stacks":
         return analyze_folded_stacks(
             str(args["folded_text"]),
             target_func=str(args.get("target_func", "")),
@@ -101,24 +101,24 @@ def _call_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
             top_n=int(args.get("top_n", 10)),
             backend=backend,
         )
-    if name == "cicero_diff_flamegraphs":
+    if name == "cicerograph_diff_flamegraphs":
         return diff_flamegraphs(
             str(args["baseline_folded"]),
             str(args["current_folded"]),
             regression_threshold_pct=float(args.get("regression_threshold_pct", 5.0)),
             backend=backend,
         )
-    if name == "cicero_narrate_brief":
+    if name == "cicerograph_narrate_brief":
         return narrate_optimization_brief(args["analysis"], diff=args.get("diff"))
-    if name == "cicero_audit_bundle":
+    if name == "cicerograph_audit_bundle":
         return audit_profile_bundle(args["bundle"], backend=backend)
-    if name == "cicero_doctor":
+    if name == "cicerograph_doctor":
         return run_doctor()
-    if name == "cicero_ping":
+    if name == "cicerograph_ping":
         return ping_raw(backend=backend)
-    if name == "cicero_verify_license":
+    if name == "cicerograph_verify_license":
         return verify_license_token(args.get("token"))
-    if name == "cicero_benchmark":
+    if name == "cicerograph_benchmark":
         return benchmark_backends(int(args.get("iterations", 200)))
     raise KeyError(f"Unknown tool {name!r}")
 

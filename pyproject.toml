@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "cicero-flamegraph-advisor"
-version = "1.0.0"
-description = "Zero-dependency folded flamegraph & cProfile analyzer, Amdahl's Law speedup calculator, regression differ, and executive bottleneck narrator with Pure Safe Rust core, CLI, and MCP server."
+name = "cicerograph"
+version = "1.0.1"
+description = "Stop guessing which flamegraph frame to optimize: parse folded stacks, compute Amdahl's Law speedup caps, diff regressions, and narrate bottlenecks with a Pure Safe Rust core."
 readme = "README.md"
 authors = [
     { name = "Serhii Kupriienko", email = "61395455+skupriienko@users.noreply.github.com" }
@@ -40,14 +40,14 @@ dev = [
 ]
 
 [project.scripts]
-cicero-flamegraph-advisor = "cicero_flamegraph_advisor.cli:main"
-cicero-flamegraph-advisor-mcp = "cicero_flamegraph_advisor.mcp_server:main"
+cicerograph = "cicerograph.cli:main"
+cicerograph-mcp = "cicerograph.mcp_server:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-cicero_flamegraph_advisor = ["py.typed"]
+cicerograph = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -67,6 +67,6 @@ ignore_missing_imports = true
 
 [project.urls]
 Homepage = "https://skupriienko.github.io/"
-Repository = "https://github.com/skupriienko/cicero-flamegraph-advisor"
+Repository = "https://github.com/skupriienko/cicerograph"
 Interactive_Lab = "https://skupriienko.github.io/#ai-lab"
-Issues = "https://github.com/skupriienko/cicero-flamegraph-advisor/issues"
+Issues = "https://github.com/skupriienko/cicerograph/issues"

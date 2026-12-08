@@ -1,4 +1,4 @@
-"""Offline and online HMAC-SHA256 commercial license verification for cicero-flamegraph-advisor."""
+"""Offline and online HMAC-SHA256 commercial license verification for cicerograph."""
 from __future__ import annotations
 
 import hashlib
@@ -6,21 +6,21 @@ import hmac
 import os
 from typing import Any
 
-DEFAULT_HMAC_SECRET = "cicero-flamegraph-advisor-community-demo-secret"
+DEFAULT_HMAC_SECRET = "cicerograph-community-demo-secret"
 
 
 def issue_offline_token(org: str, tier: str = "team", secret: str | None = None) -> str:
-    """Issue a deterministic ``cicero_offline_<org>_<tier>_<sig>`` token."""
-    key = (secret or os.environ.get("CICERO_LICENSE_SECRET") or DEFAULT_HMAC_SECRET).encode("utf-8")
+    """Issue a deterministic ``cicerograph_offline_<org>_<tier>_<sig>`` token."""
+    key = (secret or os.environ.get("CICEROGRAPH_LICENSE_SECRET") or DEFAULT_HMAC_SECRET).encode("utf-8")
     msg = f"{org}:{tier}".encode()
     sig = hmac.new(key, msg, hashlib.sha256).hexdigest()[:24]
-    return f"cicero_offline_{org}_{tier}_{sig}"
+    return f"cicerograph_offline_{org}_{tier}_{sig}"
 
 
 def verify_license_token(token: str | None, secret: str | None = None) -> dict[str, Any]:
     """Verify commercial token or return Community Seed status when enforcement is off."""
-    enforce = os.environ.get("CICERO_ENFORCE_LICENSE", "0").strip() == "1"
-    tok = (token or os.environ.get("CICERO_LICENSE_TOKEN") or "").strip()
+    enforce = os.environ.get("CICEROGRAPH_ENFORCE_LICENSE", "0").strip() == "1"
+    tok = (token or os.environ.get("CICEROGRAPH_LICENSE_TOKEN") or "").strip()
     if not tok:
         return {
             "valid": not enforce,
@@ -28,9 +28,9 @@ def verify_license_token(token: str | None, secret: str | None = None) -> dict[s
             "enforced": enforce,
             "reason": "Community Seed Grant (<200 employees, <$10M revenue)" if not enforce else "Missing license token",
         }
-    if tok.startswith("cicero_live_") and len(tok) >= 20:
+    if tok.startswith("cicerograph_live_") and len(tok) >= 20:
         return {"valid": True, "tier": "team_live", "enforced": enforce, "reason": "Live Merchant-of-Record token"}
-    if tok.startswith("cicero_offline_"):
+    if tok.startswith("cicerograph_offline_"):
         parts = tok.split("_")
         if len(parts) >= 5:
             org = parts[2]

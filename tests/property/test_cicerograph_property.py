@@ -4,7 +4,7 @@ from __future__ import annotations
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from cicero_flamegraph_advisor import analyze_folded_stacks, diff_flamegraphs
+from cicerograph import analyze_folded_stacks, diff_flamegraphs
 
 _STACK = st.sampled_from(["main;parse", "main;render", "main;io;read", "main;parse;parse"])
 

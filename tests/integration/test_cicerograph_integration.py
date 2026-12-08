@@ -6,8 +6,8 @@ import json
 import re
 from pathlib import Path
 
-from cicero_flamegraph_advisor.cli import main as cli_main
-from cicero_flamegraph_advisor.mcp_server import PROTOCOL_VERSION, TOOLS, run_stdio_server
+from cicerograph.cli import main as cli_main
+from cicerograph.mcp_server import PROTOCOL_VERSION, TOOLS, run_stdio_server
 
 
 def test_cli_commands_and_mcp_roundtrip(tmp_path: Path) -> None:
@@ -38,13 +38,13 @@ def test_cli_commands_and_mcp_roundtrip(tmp_path: Path) -> None:
             "jsonrpc": "2.0",
             "id": 3,
             "method": "tools/call",
-            "params": {"name": "cicero_doctor", "arguments": {}},
+            "params": {"name": "cicerograph_doctor", "arguments": {}},
         },
         {
             "jsonrpc": "2.0",
             "id": 4,
             "method": "tools/call",
-            "params": {"name": "cicero_benchmark", "arguments": {"iterations": 5}},
+            "params": {"name": "cicerograph_benchmark", "arguments": {"iterations": 5}},
         },
     ]
     stdin = io.StringIO("\n".join(json.dumps(r) for r in reqs) + "\n")

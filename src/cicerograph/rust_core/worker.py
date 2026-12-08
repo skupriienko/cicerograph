@@ -1,4 +1,4 @@
-"""Leak-free line-delimited JSON stdio client for Pure Safe Rust ``cicero-flame-worker --worker``."""
+"""Leak-free line-delimited JSON stdio client for Pure Safe Rust ``cicerograph-worker --worker``."""
 from __future__ import annotations
 
 import atexit
@@ -13,11 +13,11 @@ import weakref
 from pathlib import Path
 from typing import Any
 
-_BIN_NAME = "cicero-flame-worker"
+_BIN_NAME = "cicerograph-worker"
 
 
 def is_rust_disabled() -> bool:
-    val = os.environ.get("CICERO_DISABLE_RUST", "").strip().lower()
+    val = os.environ.get("CICEROGRAPH_DISABLE_RUST", "").strip().lower()
     return val in {"1", "true", "yes", "on"}
 
 

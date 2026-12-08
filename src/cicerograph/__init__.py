@@ -1,4 +1,4 @@
-"""cicero-flamegraph-advisor: Folded flamegraph analyzer, Amdahl's Law calculator, and regression differ."""
+"""cicerograph: Folded flamegraph analyzer, Amdahl's Law calculator, and regression differ."""
 from __future__ import annotations
 
 from .advisor import (
@@ -12,7 +12,7 @@ from .license_guard import issue_offline_token, verify_license_token
 from .models import FlameHotspot
 from .rust_core import benchmark_backends, ping_raw, using_rust_backend
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 __all__ = [
     "FlameHotspot",

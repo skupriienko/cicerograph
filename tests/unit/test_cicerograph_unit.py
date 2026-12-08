@@ -1,7 +1,7 @@
-"""Unit tests for cicero-flamegraph-advisor."""
+"""Unit tests for cicerograph."""
 from __future__ import annotations
 
-from cicero_flamegraph_advisor import (
+from cicerograph import (
     FlameHotspot,
     analyze_folded_stacks,
     audit_profile_bundle,
@@ -60,4 +60,4 @@ def test_diff_narrate_bundle_and_license() -> None:
 
     tok = issue_offline_token("acme", "team")
     assert verify_license_token(tok)["valid"] is True
-    assert verify_license_token("cicero_offline_acme_team_bad")["valid"] is False
+    assert verify_license_token("cicerograph_offline_acme_team_bad")["valid"] is False

@@ -1,12 +1,12 @@
-"""Fuzz-style adversarial input tests for cicero-flamegraph-advisor."""
+"""Fuzz-style adversarial input tests for cicerograph."""
 from __future__ import annotations
 
 import io
 import json
 import random
 
-from cicero_flamegraph_advisor import analyze_folded_stacks, diff_flamegraphs
-from cicero_flamegraph_advisor.mcp_server import MAX_STDIN_LINE_BYTES, run_stdio_server
+from cicerograph import analyze_folded_stacks, diff_flamegraphs
+from cicerograph.mcp_server import MAX_STDIN_LINE_BYTES, run_stdio_server
 
 
 def test_fuzz_malformed_and_random_folded_profiles() -> None:

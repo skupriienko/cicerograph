@@ -1,4 +1,4 @@
-"""Command-line interface for cicero-flamegraph-advisor (9 subcommands)."""
+"""Command-line interface for cicerograph (9 subcommands)."""
 from __future__ import annotations
 
 import argparse
@@ -27,7 +27,7 @@ def _emit(data: Any) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="cicero-flamegraph-advisor",
+        prog="cicerograph",
         description="Folded flamegraph analyzer, Amdahl's Law speedup calculator, and regression differ.",
     )
     sub = parser.add_subparsers(dest="command", required=True)

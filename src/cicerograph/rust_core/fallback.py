@@ -1,4 +1,4 @@
-"""Pure-Python fallback implementation with exact Rust parity for cicero-flamegraph-advisor."""
+"""Pure-Python fallback implementation with exact Rust parity for cicerograph."""
 from __future__ import annotations
 
 import math

@@ -1,7 +1,7 @@
-"""Mutation-sensitivity tests for cicero-flamegraph-advisor."""
+"""Mutation-sensitivity tests for cicerograph."""
 from __future__ import annotations
 
-from cicero_flamegraph_advisor import analyze_folded_stacks, diff_flamegraphs
+from cicerograph import analyze_folded_stacks, diff_flamegraphs
 
 
 def test_mutation_recursion_and_regression() -> None:
