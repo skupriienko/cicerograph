@@ -1,4 +1,5 @@
 """cicerograph: Folded flamegraph analyzer, Amdahl's Law calculator, and regression differ."""
+
 from __future__ import annotations
 
 from .advisor import (

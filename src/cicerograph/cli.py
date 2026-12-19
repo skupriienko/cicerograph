@@ -1,4 +1,5 @@
 """Command-line interface for cicerograph (9 subcommands)."""
+
 from __future__ import annotations
 
 import argparse
@@ -45,12 +46,16 @@ def main(argv: list[str] | None = None) -> int:
     p_diff.add_argument("--threshold-pct", type=float, default=5.0)
     p_diff.add_argument("--backend", choices=("auto", "rust", "python"), default="auto")
 
-    p_nar = sub.add_parser("narrate", help="Narrate an executive bottleneck brief from a folded file")
+    p_nar = sub.add_parser(
+        "narrate", help="Narrate an executive bottleneck brief from a folded file"
+    )
     p_nar.add_argument("input_folded", type=Path)
     p_nar.add_argument("--factor", type=float, default=10.0)
     p_nar.add_argument("--backend", choices=("auto", "rust", "python"), default="auto")
 
-    p_aud = sub.add_parser("audit-bundle", help="Run full analysis, diff, and narration on a JSON bundle")
+    p_aud = sub.add_parser(
+        "audit-bundle", help="Run full analysis, diff, and narration on a JSON bundle"
+    )
     p_aud.add_argument("input_json", type=Path)
     p_aud.add_argument("--backend", choices=("auto", "rust", "python"), default="auto")
 
@@ -59,7 +64,9 @@ def main(argv: list[str] | None = None) -> int:
     p_ping = sub.add_parser("ping", help="Ping the active backend")
     p_ping.add_argument("--backend", choices=("auto", "rust", "python"), default="auto")
 
-    p_lic = sub.add_parser("verify-license", help="Verify Community Seed or commercial license token")
+    p_lic = sub.add_parser(
+        "verify-license", help="Verify Community Seed or commercial license token"
+    )
     p_lic.add_argument("--token", default=None)
 
     p_bench = sub.add_parser("benchmark", help="Benchmark Python fallback vs Pure Safe Rust worker")

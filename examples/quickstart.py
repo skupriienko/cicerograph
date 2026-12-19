@@ -1,4 +1,5 @@
 """Quickstart example demonstrating cicerograph stack analysis, diffing, and narration."""
+
 from __future__ import annotations
 
 from cicerograph import (

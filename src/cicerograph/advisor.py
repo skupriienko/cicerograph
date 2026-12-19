@@ -1,4 +1,5 @@
 """High-level flamegraph analysis, regression diffing, and executive narration API."""
+
 from __future__ import annotations
 
 from collections.abc import Mapping
@@ -64,9 +65,7 @@ def narrate_optimization_brief(
         if top_fn
         else "No active samples detected in profile"
     )
-    amdahl_summary = (
-        f"Optimizing '{target}' by {opt_factor}x yields at most {max_speedup}x system speedup (Amdahl's Law)."
-    )
+    amdahl_summary = f"Optimizing '{target}' by {opt_factor}x yields at most {max_speedup}x system speedup (Amdahl's Law)."
     recursion_warning = (
         f"Recursion loops detected in: {', '.join(recursions)}" if recursions else None
     )
@@ -77,9 +76,7 @@ def narrate_optimization_brief(
         if reg_count > 0:
             regs = diff.get("regressions") or []
             top_reg = regs[0]
-            regression_summary = (
-                f"{reg_count} regression(s) detected; worst: {top_reg['function']} (+{top_reg['delta_pct']}%)."
-            )
+            regression_summary = f"{reg_count} regression(s) detected; worst: {top_reg['function']} (+{top_reg['delta_pct']}%)."
         else:
             regression_summary = "No regressions above threshold."
 

@@ -1,4 +1,5 @@
 """Mutation-sensitivity tests for cicerograph."""
+
 from __future__ import annotations
 
 from cicerograph import analyze_folded_stacks, diff_flamegraphs

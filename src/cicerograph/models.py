@@ -1,4 +1,5 @@
 """Typed data models for cicerograph."""
+
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass

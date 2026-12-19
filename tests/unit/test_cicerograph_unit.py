@@ -1,4 +1,5 @@
 """Unit tests for cicerograph."""
+
 from __future__ import annotations
 
 from cicerograph import (
@@ -22,8 +23,12 @@ def test_rust_backend_and_analyze_parity() -> None:
     assert ping_res["forbid_unsafe"] is True
 
     folded = "main;parse;parse 40\nmain;render 60\n"
-    r_res = analyze_folded_stacks(folded, target_func="render", optimization_factor=10.0, backend="rust")
-    p_res = analyze_folded_stacks(folded, target_func="render", optimization_factor=10.0, backend="python")
+    r_res = analyze_folded_stacks(
+        folded, target_func="render", optimization_factor=10.0, backend="rust"
+    )
+    p_res = analyze_folded_stacks(
+        folded, target_func="render", optimization_factor=10.0, backend="python"
+    )
     assert r_res == p_res
     assert r_res["total_samples"] == 100.0
     assert r_res["recursion_loops"] == ["parse"]
@@ -55,7 +60,9 @@ def test_diff_narrate_bundle_and_license() -> None:
     assert brief["regression_summary"] is not None
 
     bundle = {"folded_text": curr, "baseline_folded": base, "optimization_factor": 5.0}
-    assert audit_profile_bundle(bundle, backend="rust") == audit_profile_bundle(bundle, backend="python")
+    assert audit_profile_bundle(bundle, backend="rust") == audit_profile_bundle(
+        bundle, backend="python"
+    )
     assert run_doctor()["parity_ok"] is True
 
     tok = issue_offline_token("acme", "team")

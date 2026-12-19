@@ -1,4 +1,5 @@
 """Integration tests for 9-command CLI, 8-tool MCP server, 0-Cyrillic, and no-shell-eq."""
+
 from __future__ import annotations
 
 import io
@@ -17,7 +18,12 @@ def test_cli_commands_and_mcp_roundtrip(tmp_path: Path) -> None:
     curr_file.write_text("main;parse 60\nmain;render 40\n", encoding="utf-8")
     bundle_file = tmp_path / "bundle.json"
     bundle_file.write_text(
-        json.dumps({"folded_text": "main;parse 60\nmain;render 40\n", "baseline_folded": "main;parse 40\nmain;render 60\n"}),
+        json.dumps(
+            {
+                "folded_text": "main;parse 60\nmain;render 40\n",
+                "baseline_folded": "main;parse 40\nmain;render 60\n",
+            }
+        ),
         encoding="utf-8",
     )
 

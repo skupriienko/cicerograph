@@ -1,4 +1,5 @@
 """Pure-Python fallback implementation with exact Rust parity for cicerograph."""
+
 from __future__ import annotations
 
 import math
@@ -94,16 +95,17 @@ def analyze_folded_stacks(
     limit = max(1, _as_int(top_n, 10))
 
     total_samples, self_map, incl_map, recursion_loops = _parse_folded_profile(folded_text or "")
-    rows = [
-        (self_map.get(fn, 0.0), incl, fn)
-        for fn, incl in incl_map.items()
-    ]
+    rows = [(self_map.get(fn, 0.0), incl, fn) for fn, incl in incl_map.items()]
     rows.sort(key=lambda r: (-r[0], -r[1], r[2]))
 
     hot_paths: list[dict[str, Any]] = []
     for self_s, incl, fn in rows[:limit]:
-        self_pct = _round_scale((self_s / total_samples) * 100.0, 100.0) if total_samples > 0.0 else 0.0
-        incl_pct = _round_scale((incl / total_samples) * 100.0, 100.0) if total_samples > 0.0 else 0.0
+        self_pct = (
+            _round_scale((self_s / total_samples) * 100.0, 100.0) if total_samples > 0.0 else 0.0
+        )
+        incl_pct = (
+            _round_scale((incl / total_samples) * 100.0, 100.0) if total_samples > 0.0 else 0.0
+        )
         hot_paths.append(
             {
                 "function": fn,
@@ -118,9 +120,7 @@ def analyze_folded_stacks(
     target_incl = incl_map.get(amdahl_target, 0.0) if amdahl_target is not None else 0.0
     frac = max(0.0, min(1.0, target_incl / total_samples)) if total_samples > 0.0 else 0.0
     max_speedup = (
-        _round_scale(1.0 / ((1.0 - frac) + frac / opt_factor), 10000.0)
-        if frac > 0.0
-        else 1.0
+        _round_scale(1.0 / ((1.0 - frac) + frac / opt_factor), 10000.0) if frac > 0.0 else 1.0
     )
 
     return {
