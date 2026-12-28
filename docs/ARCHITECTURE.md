@@ -1,171 +1,111 @@
-# cicerograph — Architecture
-
-## Overview
-
-Stop guessing which flamegraph frame to optimize: parse folded stacks, compute Amdahl's Law speedup caps, diff regressions, and narrate bottlenecks with a Pure Safe Rust core.
-
-`cicerograph` is structured as a deterministic, local-first package exposing a clean Python API, command-line interface, and optional stdio JSON-RPC 2.0 MCP server. All core transformations operate on explicit JSON/typed inputs without hidden network calls or implicit background daemons.
-
-## High-Level Pipeline
-
-```text
-+-------------------+     +---------------------+     +----------------------+
-| CLI / MCP / API   | --> | Input Validation &  | --> | Core Deterministic   |
-| (JSON / typed)    |     | Normalization Layer |     | Engine / Algorithms  |
-+-------------------+     +---------------------+     +----------------------+
-                                                                 |
-                                                                 v
-+-------------------+     +---------------------+     +----------------------+
-| Verified Receipt  | <-- | Structured Output   | <-- | Parity / Fallback    |
-| & Exit Status     |     | (JSON / Markdown)   |     | (Rust or Pure Py)    |
-+-------------------+     +---------------------+     +----------------------+
-```
-
-## Module Layout
-
-| Layer | Responsibility | Key Invariant |
-| :--- | :--- | :--- |
-| Input / Models | Parse and validate caller payloads | Reject malformed schemas before execution |
-| Core Engine | Deterministic scoring, analysis, or transformation | Same input always yields identical output |
-| Parity / Native | Optional accelerated backend with pure-Python fallback | Identical semantics with or without native build |
-| CLI Adapter | Human- and script-friendly subcommands | Stable exit codes and machine-readable JSON |
-| MCP Server | Stdio JSON-RPC 2.0 tool exposure | Bounded line framing; no stdout log pollution |
-| Tests & Examples | Unit/contract tests and runnable quickstart | Verified locally via `pytest -q` |
-
-## Safety & Determinism Invariants
-
-1. **No Hidden Side Effects**: Read/analysis commands do not mutate user files outside explicit output paths.
-2. **Bounded Resource Use**: Input sizes and stdio framing are validated before expensive processing.
-3. **Graceful Fallback**: Optional native extensions degrade cleanly to exact-parity pure Python.
-4. **Reproducible Outputs**: Outputs avoid volatile timestamps or random seeds unless explicitly requested.
-5. **Clear Scope Boundaries**: Non-goals and operational limits are documented under `When NOT to Use`.
-
-## AIAG-VDA FMEA (Failure Mode and Effects Analysis)
-
-| ID | Failure Mode | Effect | S | O | D | RPN | Mitigation |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| F1 | Malformed or missing input schema | Runtime exception or invalid result | 6 | 3 | 2 | 36 | Validate types and required fields at entry boundary |
-| F2 | Optional native core unavailable | Acceleration path skipped | 3 | 4 | 1 | 12 | Automatic fallback to exact-parity pure Python |
-| F3 | Oversized payload on CLI/MCP stdio | High memory usage or slow processing | 6 | 2 | 2 | 24 | Enforce bounded payload/line framing |
-| F4 | Empty or boundary input set | Division by zero or empty index error | 5 | 3 | 2 | 30 | Explicit empty-input guards with safe default reports |
-| F5 | Misinterpreted deterministic heuristic | Over-reliance outside tool scope | 4 | 3 | 2 | 24 | Document explicit non-goals in `README.md` |
-| F6 | Downstream parser mismatch | Automation pipeline breaks | 5 | 2 | 2 | 20 | Stable JSON schema keys and unit-tested contracts |
-
-## Deployment & Operational Model
-
-- **Local Development**: `pip install -e . --no-build-isolation --no-deps`
-- **CI / Headless Automation**: Invoke CLI with JSON arguments and check exit code.
-- **Agent / MCP Integration**: Configure stdio server command (`cicerograph-mcp` where provided) in MCP client config.
-- **Observability**: Deterministic structured JSON output enables diffing and regression tracking in CI.
-
-## Verification Checklist
-
-- Run `pytest -q` to verify core invariants and edge cases.
-- Run `examples/quickstart.py` (when present) to validate end-to-end API ergonomics.
-- Run `docs/spec.md` cross-checks (when present) for full domain specification alignment.
-- Verify no credentials, absolute local paths, or private data are embedded in outputs.
-
-## References
-
-- Repository README: `README.md`
-- Competitive Analysis: `docs/COMPETITIVE_RESEARCH.md`
-- Domain Specification: `docs/spec.md` (where present)
-
-## Preserved Prior Notes
-
-# cicerograph — Architecture
-
-## Overview
-
-Stop guessing which flamegraph frame to optimize: parse folded stacks, compute Amdahl's Law speedup caps, diff regressions, and narrate bottlenecks with a Pure Safe Rust core.
-
-`cicerograph` is structured as a deterministic, local-first package exposing a clean Python API, command-line interface, and optional stdio JSON-RPC 2.0 MCP server. All core transformations operate on explicit JSON/typed inputs without hidden network calls or implicit background daemons.
-
-## High-Level Pipeline
-
-```text
-+-------------------+     +---------------------+     +----------------------+
-| CLI / MCP / API   | --> | Input Validation &  | --> | Core Deterministic   |
-| (JSON / typed)    |     | Normalization Layer |     | Engine / Algorithms  |
-+-------------------+     +---------------------+     +----------------------+
-                                                                 |
-                                                                 v
-+-------------------+     +---------------------+     +----------------------+
-| Verified Receipt  | <-- | Structured Output   | <-- | Parity / Fallback    |
-| & Exit Status     |     | (JSON / Markdown)   |     | (Rust or Pure Py)    |
-+-------------------+     +---------------------+     +----------------------+
-```
-
-## Module Layout
-
-| Layer | Responsibility | Key Invariant |
-| :--- | :--- | :--- |
-| Input / Models | Parse and validate caller payloads | Reject malformed schemas before execution |
-| Core Engine | Deterministic scoring, analysis, or transformation | Same input always yields identical output |
-| Parity / Native | Optional accelerated backend with pure-Python fallback | Identical semantics with or without native build |
-| CLI Adapter | Human- and script-friendly subcommands | Stable exit codes and machine-readable JSON |
-| MCP Server | Stdio JSON-RPC 2.0 tool exposure | Bounded line framing; no stdout log pollution |
-| Tests & Examples | Unit/contract tests and runnable quickstart | Verified locally via `pytest -q` |
-
-## Safety & Determinism Invariants
-
-1. **No Hidden Side Effects**: Read/analysis commands do not mutate user files outside explicit output paths.
-2. **Bounded Resource Use**: Input sizes and stdio framing are validated before expensive processing.
-3. **Graceful Fallback**: Optional native extensions degrade cleanly to exact-parity pure Python.
-4. **Reproducible Outputs**: Outputs avoid volatile timestamps or random seeds unless explicitly requested.
-5. **Clear Scope Boundaries**: Non-goals and operational limits are documented under `When NOT to Use`.
-
-## AIAG-VDA FMEA (Failure Mode and Effects Analysis)
-
-| ID | Failure Mode | Effect | S | O | D | RPN | Mitigation |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| F1 | Malformed or missing input schema | Runtime exception or invalid result | 6 | 3 | 2 | 36 | Validate types and required fields at entry boundary |
-| F2 | Optional native core unavailable | Acceleration path skipped | 3 | 4 | 1 | 12 | Automatic fallback to exact-parity pure Python |
-| F3 | Oversized payload on CLI/MCP stdio | High memory usage or slow processing | 6 | 2 | 2 | 24 | Enforce bounded payload/line framing |
-| F4 | Empty or boundary input set | Division by zero or empty index error | 5 | 3 | 2 | 30 | Explicit empty-input guards with safe default reports |
-| F5 | Misinterpreted deterministic heuristic | Over-reliance outside tool scope | 4 | 3 | 2 | 24 | Document explicit non-goals in `README.md` |
-| F6 | Downstream parser mismatch | Automation pipeline breaks | 5 | 2 | 2 | 20 | Stable JSON schema keys and unit-tested contracts |
-
-## Deployment & Operational Model
-
-- **Local Development**: `pip install -e . --no-build-isolation --no-deps`
-- **CI / Headless Automation**: Invoke CLI with JSON arguments and check exit code.
-- **Agent / MCP Integration**: Configure stdio server command (`cicerograph-mcp` where provided) in MCP client config.
-- **Observability**: Deterministic structured JSON output enables diffing and regression tracking in CI.
-
-## Verification Checklist
-
-- Run `pytest -q` to verify core invariants and edge cases.
-- Run `examples/quickstart.py` (when present) to validate end-to-end API ergonomics.
-- Run `docs/spec.md` cross-checks (when present) for full domain specification alignment.
-- Verify no credentials, absolute local paths, or private data are embedded in outputs.
-
-## References
-
-- Repository README: `README.md`
-- Competitive Analysis: `docs/COMPETITIVE_RESEARCH.md`
-- Domain Specification: `docs/spec.md` (where present)
-
-## Preserved Prior Notes
-
 # Architecture — `cicerograph`
 
-`cicerograph` parses semicolon-delimited folded flamegraphs, computes Amdahl's Law speedup caps, diffs regressions, and generates deterministic bottleneck briefs using a Pure Safe Rust (`#![forbid(unsafe_code)]`) core with an exact pure-Python fallback.
+**`cicerograph`** (`v1.0.2`, `Apache-2.0`, `requires-python = ">=3.10"`, `dependencies = []`) stops engineers from guessing which flamegraph frame to optimize. It parses semicolon-delimited **folded stacks**, computes **Amdahl's Law speedup caps**, **diffs regressions**, and **narrates deterministic bottleneck briefs** using a **Pure Safe Rust (`#![forbid(unsafe_code)]`) core** with exact pure-Python fallback parity.
 
-## Dual-Plane Pipeline
+## Dual-Plane System Topology
 
 ```text
-Folded Stack Text (`frame1;frame2 count`)
-  -> `cicerograph-worker` (Pure Safe Rust) / `fallback.py`
-  -> Self vs Inclusive Time + Recursion Detection + Amdahl Cap
-  -> Profile Diff + Deterministic Markdown Brief
-  -> 9-Subcommand CLI / 8-Tool Stdio MCP Server (`cicerograph-mcp`, 2026-07-28)
++------------------------------------------------------------------------------+
+|                       Client & CI/CD Entrypoints                             |
+|   CLI: cicerograph (9 subcommands)  |  MCP: cicerograph-mcp (8 tools)        |
++--------------------------------------+---------------------------------------+
+                                       |
+                                       v
++------------------------------------------------------------------------------+
+|                  Python Control Plane (src/cicerograph/)                     |
+|   advisor.py   — analyze_folded_stacks, diff_flamegraphs,                    |
+|                  narrate_optimization_brief, audit_profile_bundle, run_doctor|
+|   models.py    — FlameHotspot & typed report structures                      |
+|   rust_core/   — Pure Safe Rust worker dispatch + fallback.py (exact parity) |
++--------------------+----------------------------------+----------------------+
+                     |                                  |
+                     v                                  v
++------------------------------------+  +--------------------------------------+
+|   Pure Safe Rust Core (rust/)      |  |   Input Folded Stacks                |
+|   cicerograph_core crate           |  |   `frame1;frame2 count` format       |
+|   cicerograph-worker binary        |  |   Baseline vs Candidate diffing      |
+|   #![forbid(unsafe_code)]          |  |   Self vs Inclusive + recursion      |
++--------------------+---------------+  +------------------+-------------------+
+                     |                                     |
+                     +------------------+------------------+
+                                        v
++------------------------------------------------------------------------------+
+|            Amdahl Speedup Cap, Regression Diff & Markdown Brief              |
+|   Quantifies max total speedup before investing in leaf-frame micro-tuning   |
++------------------------------------------------------------------------------+
 ```
 
-## AIAG-VDA FMEA Summary
+## Core Analytical Planes
 
-| Failure Mode | Effect | Severity | Mitigation |
-| :--- | :--- | :---: | :--- |
-| Optimizing 12% leaf function | Max 1.12x speedup wasted | Medium | Amdahl's Law cap calculation |
-| Raw `perf.data` / eBPF input | Parse error | Low | Documented folded-stack input requirement |
-| Missing Rust worker | Slower diffs | Low | Exact-parity pure-Python fallback |
+### 1. Folded-Stack Parser & Self/Inclusive Breakdown (`analyze_folded_stacks`)
+- Parses Brendan Gregg folded-stack lines (`main;http_handler;parse_json 40`), separating self time from inclusive time and detecting recursion loops (`parse_json;parse_json`).
+
+### 2. Amdahl's Law Speedup Cap
+- Given a `target_func` and `optimization_factor`, computes the theoretical maximum end-to-end speedup so teams avoid spending days optimizing a 12% leaf function capped at 1.12x overall gain.
+
+### 3. Differential Regression Detection (`diff_flamegraphs`)
+- Compares baseline vs. candidate folded stacks with a configurable `regression_threshold_pct` to pinpoint exact frame regressions in CI/CD.
+
+### 4. Deterministic Executive Brief (`narrate_optimization_brief`)
+- Produces concise, deterministic Markdown bottleneck briefs (`brief_markdown`) without LLM calls or hallucinated percentages.
+
+### 5. Dual-Engine Rust/Python Parity (`rust/`, `src/cicerograph/rust_core/fallback.py`)
+- Zero-crate `#![forbid(unsafe_code)]` Rust worker (`cicerograph-worker`) with exact pure-Python fallback (`CICEROGRAPH_DISABLE_RUST=1`).
+
+## Key Source Modules & Symbols
+
+| Module / Path | Primary Responsibility | Key Symbols / Contracts |
+| :--- | :--- | :--- |
+| `src/cicerograph/advisor.py` | Core stack analysis, diff & narration | `analyze_folded_stacks`, `diff_flamegraphs`, `narrate_optimization_brief`, `audit_profile_bundle`, `run_doctor` |
+| `src/cicerograph/models.py` | Typed data models | `FlameHotspot` |
+| `src/cicerograph/rust_core/fallback.py` | Exact pure-Python fallback | `CICEROGRAPH_DISABLE_RUST=1` |
+| `src/cicerograph/cli.py` | 9-subcommand CLI | `cicerograph.cli:main` (`cicerograph`) |
+| `src/cicerograph/mcp_server.py` | 8-tool Stdio MCP server | `cicerograph.mcp_server:main` (`cicerograph-mcp`, `2026-07-28`, 4 MiB cap) |
+| `rust/src/lib.rs`, `rust/src/main.rs` | Pure Safe Rust core & worker | `cicerograph_core`, `cicerograph-worker`, `#![forbid(unsafe_code)]` |
+
+## AIAG-VDA FMEA Failure Mode Matrix
+
+| Failure Mode | Potential Effect | Severity | Occurrence | Detection | Mitigation |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| Optimizing low-share leaf function | Negligible overall speedup | Medium | High | High | Amdahl's Law speedup cap calculation |
+| Raw `perf.data` / eBPF ring buffer input | Parse failure | Low | Medium | High | Require pre-folded stacks (`frame1;frame2 count`) |
+| Missed recursion inflation | Skewed inclusive time | Medium | Medium | High | Explicit recursion-loop detection |
+| Missing `cicerograph-worker` binary | Broken CI/local invocation | Low | Medium | High | Exact pure-Python fallback (`fallback.py`) |
+| Divergent Rust vs Python output | Flaky regression verdicts | High | Low | High | `hypothesis` + unit parity verification |
+| Expecting interactive SVG/HTML UI | Missing visual chart | Low | Low | High | Pair with `Speedscope`, `Inferno`, or `FlameGraph` |
+| Heap-leak timeline analysis misuse | Uncaught memory growth | Medium | Low | Medium | Pair with `Memray` for heap allocations |
+| Warning regressions in tests | Silent deprecation break | Low | Low | High | `pytest` with `addopts = "-W error"` |
+
+## Verification & Quality Gates
+
+- **Tests:** `pytest` (`testpaths = ["tests"]`, `addopts = "-W error"`, `pythonpath = ["src"]`, `hypothesis>=6.100.0`).
+- **Static Checks:** `ruff` (`line-length = 100`, `target-version = "py310"`), `mypy` (`python_version = "3.10"`, `warn_return_any = true`).
+- **License Files:** `LICENSE`, `NOTICE`, `LICENSE-COMMERCIAL.md` (`Apache-2.0` + Community Seed).
+
+## Operational & Scope Boundaries
+
+- `cicerograph` converts **folded stacks** into **structured JSON, Amdahl speedup caps, regression diffs, and deterministic Markdown briefs**.
+- It does **not** perform live kernel/eBPF sampling (use `perf`, `py-spy`, `Pyroscope`, or `Parca`) or render interactive browser SVGs (use `Speedscope` or `Inferno`).
+
+## Appendix: Package Metadata
+
+- **Version:** `1.0.2` (`Development Status :: 4 - Beta`).
+- **Python Support:** `3.10`, `3.11`, `3.12`, `3.13` (`dependencies = []`).
+- **CLI Entrypoint:** `cicerograph = "cicerograph.cli:main"`.
+- **MCP Entrypoint:** `cicerograph-mcp = "cicerograph.mcp_server:main"`.
+- **Homepage:** `https://skupriienko.github.io/`.
+- **Repository:** `https://github.com/skupriienko/cicerograph`.
+- **Interactive Lab:** `https://skupriienko.github.io/#ai-lab`.
+- **Issue Tracker:** `https://github.com/skupriienko/cicerograph/issues`.
+- **Build Backend:** `setuptools>=75.0.0`.
+- **Typing Marker:** `cicerograph = ["py.typed"]`.
+- **MCP Tools (8):** `cicerograph_analyze_stacks`, `cicerograph_diff_flamegraphs`, `cicerograph_narrate_brief`, `cicerograph_audit_bundle`, `cicerograph_doctor`, `cicerograph_ping`, `cicerograph_verify_license`, `cicerograph_benchmark`.
+- **Zero Runtime Deps:** Pure Python stdlib + optional Pure Safe Rust worker.
+- **Maintainer:** Serhii Kupriienko (`@skupriienko`).
+- **Documentation Sync:** Keep `README.md` matrix aligned with `docs/COMPETITIVE_RESEARCH.md`.
+- **Review Cadence:** Re-evaluate `Inferno`, `Speedscope`, `Pyroscope`, and `Parca` formats periodically.
+- **Safety Invariant:** Rust crate enforces `#![forbid(unsafe_code)]`.
+- **Parity Guarantee:** Automatic fallback when `CICEROGRAPH_DISABLE_RUST=1` or binary absent.
+- **CI Discipline:** Strict `-W error` prevents silent warnings.
+- **License Posture:** Dual-licensed `Apache-2.0` + Community Seed.
+- **Next Milestone:** Add optional `pprof` JSON conversion helper alongside folded stacks.

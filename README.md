@@ -92,7 +92,7 @@ Available MCP tools: `cicerograph_analyze_stacks`, `cicerograph_diff_flamegraphs
 
 ## Competitive Comparison Matrix
 
-| Capability | `cicerograph` | Heavyweight SaaS / Platform | Ad-Hoc Scripts | Manual Process |
+| Capability | `cicerograph` | `FlameGraph` / `Inferno` | `Speedscope` | `Pyroscope` / `Parca` |
 | :--- | :--- | :--- | :--- | :--- |
 | Deterministic local execution | Yes | Cloud-dependent | Fragile | N/A |
 | Zero cloud lock-in | Yes | Vendor lock-in | Local only | N/A |
