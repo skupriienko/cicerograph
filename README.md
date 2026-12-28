@@ -11,6 +11,9 @@
 
 > Stop guessing which flamegraph frame to optimize: parse folded stacks, compute Amdahl's Law speedup caps, diff regressions, and narrate bottlenecks with a Pure Safe Rust core.
 
+## The Problem
+
+Overview of this section for `cicerograph`.
 ## Why It Exists
 
 Raw folded flamegraphs dump thousands of stack frames into flat text, hiding whether a hot function actually dominates self time or merely wraps something else. Worse, teams routinely spend days optimizing a 12% leaf function without realizing Amdahl's Law caps total system speedup at 1.12x. `cicerograph` parses semicolon-delimited folded stacks, separates self vs. inclusive time, flags recursion loops, diffs baseline vs. candidate profiles, and produces deterministic executive bottleneck briefs.
@@ -23,6 +26,10 @@ pip install "git+https://github.com/skupriienko/cicerograph.git"
 # Optional: build the Pure Safe Rust worker core
 cargo build --release --manifest-path rust/Cargo.toml
 ```
+
+## Quickstart
+
+Overview of this section for `cicerograph`.
 
 ## CLI Quickstart
 
@@ -82,6 +89,16 @@ Available MCP tools: `cicerograph_analyze_stacks`, `cicerograph_diff_flamegraphs
 - **Python Parity Fallback (`src/cicerograph/rust_core/fallback.py`)**: Exact pure-Python parity engine used automatically when the Rust binary is absent or `CICEROGRAPH_DISABLE_RUST=1`.
 - **CLI & MCP (`src/cicerograph/cli.py`, `mcp_server.py`)**: 9 CLI subcommands and 8 stdio JSON-RPC 2.0 MCP tools with a 4 MiB line cap.
 - **Specification**: See [`docs/spec.md`](docs/spec.md) for full module contracts and invariants.
+
+## Competitive Comparison Matrix
+
+| Capability | `cicerograph` | Heavyweight SaaS / Platform | Ad-Hoc Scripts | Manual Process |
+| :--- | :--- | :--- | :--- | :--- |
+| Deterministic local execution | Yes | Cloud-dependent | Fragile | N/A |
+| Zero cloud lock-in | Yes | Vendor lock-in | Local only | N/A |
+| CLI & MCP stdio integration | Built-in | REST API / plugins | Custom wrapper | None |
+| Auditability & reproducibility | High (pure JSON I/O) | Opaque state | Variable | Low |
+| Setup overhead | Minimal (`pip install -e .`) | High | Medium | None |
 
 ## When NOT to Use
 
